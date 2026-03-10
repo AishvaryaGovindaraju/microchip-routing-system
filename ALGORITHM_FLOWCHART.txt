@@ -1,0 +1,262 @@
+═══════════════════════════════════════════════════════════════
+    DIJKSTRA MICROCHIP ROUTING SYSTEM - ALGORITHM FLOWCHARTS
+═══════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────┐
+│ 1. MAIN DIJKSTRA ALGORITHM FLOW                             │
+└─────────────────────────────────────────────────────────────┘
+
+    START
+      │
+      ▼
+  Initialize distances[source] = 0
+  Initialize distances[all others] = ∞
+  Initialize priority_queue with (0, source)
+      │
+      ▼
+  ┌─────────────────┐
+  │ Priority Queue  │
+  │    Empty?       │───YES──→ RETURN (distances, predecessors)
+  └─────────────────┘
+      │ NO
+      ▼
+  Extract min (current_dist, current)
+      │
+      ▼
+  ┌─────────────────┐
+  │ Current visited? │───YES──→ Continue loop
+  └─────────────────┘
+      │ NO
+      ▼
+  ┌─────────────────┐
+  │ Current ==       │───YES──→ BREAK (early termination)
+  │   target?        │
+  └─────────────────┘
+      │ NO
+      ▼
+  Mark current as visited
+      │
+      ▼
+  FOR EACH neighbor of current:
+      │
+      ├─→ Neighbor visited? ──YES──→ Skip
+      │   NO
+      ├─→ Calculate: new_dist = current_dist + edge_weight
+      │
+      ├─→ new_dist < distances[neighbor]?
+      │   │
+      │   YES──→ Update distances[neighbor] = new_dist
+      │          Update predecessors[neighbor] = current
+      │          Insert (new_dist, neighbor) into queue
+      │
+      └─→ Continue with next neighbor
+      │
+      ▼
+  Loop back to check priority queue
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 2. PATH FINDING WITH CACHING FLOW                            │
+└─────────────────────────────────────────────────────────────┘
+
+    START (source, target)
+      │
+      ▼
+  ┌──────────────────────┐
+  │ Check Cache:         │
+  │ (source, target)      │───FOUND──→ RETURN cached path
+  └──────────────────────┘
+      │ NOT FOUND
+      ▼
+  Increment cache_misses
+      │
+      ▼
+  ┌──────────────────────┐
+  │ Use Modular          │───YES──→ Get relevant subgraph
+  │ Subgraph?            │
+  └──────────────────────┘
+      │ NO
+      ▼
+  Run Dijkstra Algorithm
+      │
+      ▼
+  Reconstruct path from predecessors
+      │
+      ▼
+  Store (path, distance) in cache
+      │
+      ▼
+  RETURN (path, distance)
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 3. BATCH ROUTING FLOW (PARALLEL)                            │
+└─────────────────────────────────────────────────────────────┘
+
+    START (sources[], targets[])
+      │
+      ▼
+  ┌──────────────────────┐
+  │ Parallel Processing  │───YES──→ Create thread pool
+  │ Enabled?             │
+  └──────────────────────┘
+      │                    │
+      │ NO                  │ YES
+      ▼                     ▼
+  Sequential:          Parallel:
+      │                     │
+      │                     ├─→ FOR EACH (source, target):
+      │                     │      Create thread
+      │                     │      Thread: GET_SHORTEST_PATH
+      │                     │      Start thread
+      │                     │
+      │                     ├─→ Wait for all threads
+      │                     │
+      │                     └─→ Collect results
+      │
+      ▼
+  FOR EACH source:
+      │
+      ├─→ FOR EACH target:
+      │      │
+      │      └─→ GET_SHORTEST_PATH(source, target)
+      │
+      └─→ Continue
+      │
+      ▼
+  RETURN results dictionary
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 4. AUTOMATED REROUTING FLOW                                 │
+└─────────────────────────────────────────────────────────────┘
+
+    START (source, target)
+      │
+      ▼
+  Detect congested edges (penalty > threshold)
+      │
+      ▼
+  Save original weights of congested edges
+      │
+      ▼
+  Temporarily increase weights (× 2.0)
+      │
+      ▼
+  Run Dijkstra (avoiding congested paths)
+      │
+      ▼
+  Restore original weights
+      │
+      ▼
+  RETURN new path
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 5. DYNAMIC GRAPH UPDATE FLOW                                │
+└─────────────────────────────────────────────────────────────┘
+
+    START (edge_updates[])
+      │
+      ▼
+  FOR EACH (source, target, new_weight):
+      │
+      ├─→ Update edge.weight = new_weight
+      │
+      └─→ Add source, target to affected_nodes
+      │
+      ▼
+  FOR EACH node in affected_nodes:
+      │
+      └─→ INVALIDATE_CACHE(node)
+      │
+      ▼
+  Graph updated, cache consistent
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 6. CACHE INVALIDATION FLOW                                   │
+└─────────────────────────────────────────────────────────────┘
+
+    START (node_id)
+      │
+      ▼
+  FOR EACH cache_key (source, target) in cache:
+      │
+      ├─→ IF source == node_id OR target == node_id:
+      │      │
+      │      └─→ DELETE cache[cache_key]
+      │
+      └─→ Continue
+      │
+      ▼
+  Cache invalidated for affected paths
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 7. USER INTERACTION FLOW                                    │
+└─────────────────────────────────────────────────────────────┘
+
+    Application Start
+      │
+      ▼
+  Initialize Graph, Dijkstra System
+      │
+      ▼
+  ┌──────────────────────┐
+  │ User Action?          │
+  └──────────────────────┘
+      │
+      ├─→ ADD NODE ──────────→ Create node at (x, y)
+      │
+      ├─→ ADD EDGE ──────────→ Show weight dialog
+      │                        Get user input
+      │                        Create edge with weight
+      │
+      ├─→ FIND PATH ─────────→ Check cache
+      │                        Run Dijkstra if needed
+      │                        Highlight path
+      │                        Display results
+      │
+      ├─→ BATCH ROUTE ────────→ Parallel/Sequential routing
+      │                        Display all results
+      │
+      ├─→ APPLY CONGESTION ───→ Update edge penalty
+      │                        Invalidate cache
+      │                        Update visualization
+      │
+      ├─→ AUTO REROUTE ──────→ Detect congestion
+      │                        Find alternative path
+      │                        Highlight new path
+      │
+      ├─→ SAVE GRAPH ─────────→ Export to JSON (UTF-8)
+      │
+      └─→ LOAD GRAPH ─────────→ Import from JSON (UTF-8)
+                                Update graph
+                                Clear cache
+      │
+      ▼
+  Continue loop
+
+
+═══════════════════════════════════════════════════════════════
+                    COMPLEXITY SUMMARY
+═══════════════════════════════════════════════════════════════
+
+Operation                    Time Complexity      Space
+─────────────────────────────────────────────────────────────
+Dijkstra (single)            O((V+E)log V)        O(V)
+Dijkstra (cached)            O(1)                 O(1)
+Batch (sequential)          O(N×(V+E)log V)      O(V)
+Batch (parallel)             O((V+E)log V)        O(V×cores)
+Cache lookup                 O(1)                 O(1)
+Cache invalidation           O(C)                 O(1)
+Graph update                 O(1) per edge        O(1)
+
+V = Vertices (nodes)
+E = Edges
+N = Number of paths in batch
+C = Cache size
+
+═══════════════════════════════════════════════════════════════
+

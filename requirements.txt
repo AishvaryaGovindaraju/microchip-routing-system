@@ -1,0 +1,13 @@
+# Requirements for Dijkstra Microchip Routing System
+# Python 3.7+
+
+# GUI Framework (Tkinter is included with Python, but listed for reference)
+# tkinter - Built-in with Python
+
+# No external dependencies required for basic functionality
+# All core functionality uses Python standard library
+
+# Optional dependencies for enhanced features:
+# matplotlib>=3.5.0  # For advanced performance graphs (future enhancement)
+# numpy>=1.21.0       # For numerical computations (future enhancement)
+
